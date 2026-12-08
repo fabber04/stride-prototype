@@ -1,6 +1,6 @@
-import { Icon, HeartFill } from '../icons.jsx';
+import { Icon } from '../icons.jsx';
+import { feeLabel } from '../api/money.js';
 import Cover from './Cover.jsx';
-import { clubFriends } from '../data.js';
 
 const statusTag = {
   member: <span className="tag tag-green">You're in</span>,
@@ -9,23 +9,21 @@ const statusTag = {
 };
 
 // Photo-led card for the Discover feed. `status` is the teen's: member, pending, declined or null.
-export default function ClubCard({ club, status, goers }) {
-  const friends = goers || clubFriends[club.id] || [];
-  const spots = club.spots;
-
+export default function ClubCard({ club, status }) {
   return (
     <a className="club-card" href={`#/club/${club.id}`}>
       <Cover type={club.type} size="lg" photo={club.id}>
         <span className="over over-left">
-          {spots && <span className="tag tag-warn">{spots === 1 ? '1 place left' : `${spots} places left`}</span>}
           <span className="tag tag-dark">Ages {club.range}</span>
         </span>
       </Cover>
       <span className="club-card-body">
-        <span className="tag tag-blue">
-          <Icon name="shield" size={12} strokeWidth={2.4} />
-          Verified
-        </span>
+        {club.verified && (
+          <span className="tag tag-blue">
+            <Icon name="shield" size={12} strokeWidth={2.4} />
+            Checked by Stride
+          </span>
+        )}
         <span className="club-card-title">{club.name}</span>
         <span className="row-meta">{club.lead.replace(' · ', ' ')}</span>
         <span className="club-card-note">{club.about}</span>
@@ -38,14 +36,8 @@ export default function ClubCard({ club, status, goers }) {
           </span>
         </span>
         <span className="club-card-foot">
-          <span className="price">{club.cost?.price}</span>
-          {statusTag[status] ||
-            (friends.length > 0 && (
-              <span className="tag tag-keen">
-                <HeartFill size={12} />
-                {friends.join(' & ')} {friends.length > 1 ? 'go' : 'goes'}
-              </span>
-            ))}
+          <span className="price">{feeLabel(club)}</span>
+          {statusTag[status]}
         </span>
       </span>
     </a>
